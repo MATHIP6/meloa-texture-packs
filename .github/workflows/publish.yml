@@ -42,8 +42,8 @@ jobs:
       - name: Create the release if needed
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
-            --title "Texture pack catalogue" \
-            --notes "Built automatically from main. Download packs from the website." \
+            --title "Skin catalogue" \
+            --notes "Built automatically from main. Download skins from the website." \
             --latest=false
 
       # Packs first, index last: the index never points at a file not yet uploaded.

@@ -153,7 +153,7 @@ class BuildTests(PackTestCase):
         }
         self.make_pack(
             skin=skin,
-            meta={"description": "A pack.", "version": "2", "author": "real author"},
+            meta={"description": "A pack.", "version": "2", "author": "real author", "name": "Neon HD"},
             files={"cursor.png": PNG, "burst.png": PNG, "sfx/miss.wav": WAV},
             extra={"preview.png": PNG},
             root="Neon/",
@@ -165,6 +165,7 @@ class BuildTests(PackTestCase):
         (entry,) = index["packs"]
         self.assertEqual(entry["id"], "neon")
         self.assertEqual(entry["author"], "real author")
+        self.assertEqual(entry["name"], "Neon HD")
         self.assertEqual(entry["downloadUrl"], "https://dl.test/catalog/neon.zip")
         self.assertEqual(entry["previewUrl"], "https://dl.test/catalog/neon.preview.png")
         self.assertEqual(entry["style"], "flat")

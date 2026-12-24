@@ -267,8 +267,9 @@ def load_pack(path: Path) -> Pack:
     meta = _parse_json("pack.json", meta_path.read_bytes())
     _non_empty_string(meta, "description", "pack.json")
     _non_empty_string(meta, "version", "pack.json")
-    if "author" in meta:
-        _non_empty_string(meta, "author", "pack.json")
+    for key in ("name", "author"):  # optional overrides of skin.json's
+        if key in meta:
+            _non_empty_string(meta, key, "pack.json")
     tags = meta.get("tags", [])
     if not isinstance(tags, list) or not all(isinstance(t, str) and t.strip() for t in tags):
         raise PackError("pack.json: `tags` must be a list of strings")
@@ -418,7 +419,8 @@ def build(packs: list[Pack], out: Path, base_url: str) -> dict[str, Any]:
         entries.append(
             {
                 "id": pack.id,
-                "name": pack.skin["name"].strip(),
+                # pack.json may give a cleaner name than the one shown in game.
+                "name": (pack.meta.get("name") or pack.skin["name"]).strip(),
                 # pack.json may credit the real author when skin.json does not.
                 "author": (pack.meta.get("author") or pack.skin["author"]).strip(),
                 "description": pack.meta["description"].strip(),
