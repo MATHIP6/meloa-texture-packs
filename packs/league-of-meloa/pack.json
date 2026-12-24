@@ -1,0 +1,10 @@
+{
+  "name": "League of Meloa",
+  "description": "A League of Legends themed skin: LoL logos as click circles, ping icons as notes, a LOCK IN judgement and custom hitsounds.",
+  "version": "1.0",
+  "tags": [
+    "themed",
+    "flat",
+    "hitsounds"
+  ]
+}
