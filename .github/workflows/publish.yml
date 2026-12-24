@@ -1,0 +1,62 @@
+name: Publish catalogue
+
+# Rebuilds every pack and replaces the assets of the `catalog` release. The
+# website reads `index.json` from that release, so a merge is live within the
+# site's cache delay (a few minutes) and needs no redeploy.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+env:
+  TAG: catalog
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history: `updatedAt` is the date of each pack's last commit.
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+
+      - name: Build the catalogue
+        run: |
+          python scripts/preview.py --out dist
+          python scripts/build.py build --out dist \
+            --base-url "https://github.com/${{ github.repository }}/releases/download/$TAG"
+
+      - name: Create the release if needed
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
+            --title "Texture pack catalogue" \
+            --notes "Built automatically from main. Download packs from the website." \
+            --latest=false
+
+      # Packs first, index last: the index never points at a file not yet uploaded.
+      - name: Upload the packs
+        run: |
+          shopt -s nullglob
+          files=(dist/*.zip dist/*.preview.png)
+          if (( ${#files[@]} )); then gh release upload "$TAG" "${files[@]}" --clobber; fi
+      - name: Upload the index
+        run: gh release upload "$TAG" dist/index.json --clobber
+
+      - name: Remove packs that no longer exist
+        run: |
+          gh release view "$TAG" --json assets --jq '.assets[].name' | while read -r name; do
+            if [ ! -e "dist/$name" ]; then gh release delete-asset "$TAG" "$name" --yes; fi
+          done
